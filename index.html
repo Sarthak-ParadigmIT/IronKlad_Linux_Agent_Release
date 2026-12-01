@@ -45,7 +45,7 @@ header{border-bottom:2px solid var(--line)}
 'use strict';
 const key=document.getElementById('enrollment'),clear=document.getElementById('clear'),status=document.getElementById('status'),decoded=document.getElementById('decoded');
 const installerUrl=document.getElementById('installer-url'),clearUrl=document.getElementById('clear-url'),urlStatus=document.getElementById('url-status');
-const localCommand='sudo ./IronKlad-Linux-Agent-v10.0.0.2.run';
+const localCommand='sudo ./IronKlad-Linux-Agent.run';
 function validatedUrl(raw){if(!raw||/[\s\x00-\x1f\x7f]/.test(raw)||!/^https:\/\//i.test(raw))return null;try{const u=new URL(raw);if(u.protocol!=='https:'||!u.hostname||u.username||u.password)return null;return raw;}catch{return null;}}
 const buttons=[...document.querySelectorAll('[data-copy]')];
 const icons={copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',done:'<path d="m5 12 4 4L19 6"/>',failed:'<path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M8 12h8"/>'};
