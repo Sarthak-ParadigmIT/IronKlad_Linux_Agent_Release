@@ -33,11 +33,11 @@ header{border-bottom:2px solid var(--line)}
 @media print{header{border-bottom:1px solid var(--line)}}
 </style></head><body>
 <header><div class="bar"><div class="header-info"><div class="brand">IronKlad</div><div class="intro"><h1>Linux Agent Installation</h1><span class="version">v10.0.0.2 · R2</span></div>
-<div class="os" aria-label="Supported operating systems"><strong>Supported OS</strong><div><strong>Ubuntu:</strong> <span>20.04, 22.04, 24.04, 26.04</span></div><div><strong>Linux Mint:</strong> <span>22.3</span></div></div></div><div class="header-inputs"><div class="key"><div class="key-line"><label for="enrollment">Enrollment key</label><div class="field"><input type="text" id="enrollment" aria-describedby="decoded" placeholder="Enter enrollment key" autocomplete="off" autocorrect="off" maxlength="4096" spellcheck="false" autocapitalize="off"></div><button id="clear" class="clear" type="button" disabled>Clear</button></div><div class="decoded"><strong>Decoded key:</strong><output id="decoded" for="enrollment" aria-live="polite">—</output></div></div><div class="installer-input"><div class="key-line"><label for="installer-url">Installer URL</label><div class="field"><input type="url" id="installer-url" placeholder="Enter the HTTPS URL for ironklad.run" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8192" aria-describedby="url-status"></div><button id="clear-url" class="clear" type="button" disabled>Clear</button></div><p class="hint" id="url-status" aria-live="polite">Use a trusted HTTPS download link.</p></div></div></div></header>
+<div class="os" aria-label="Supported operating systems"><strong>Supported OS</strong><div><strong>Ubuntu:</strong> <span>20.04, 22.04, 24.04, 26.04</span></div><div><strong>Linux Mint:</strong> <span>22.3</span></div></div></div><div class="header-inputs"><div class="key"><div class="key-line"><label for="enrollment">Enrollment key</label><div class="field"><input type="text" id="enrollment" aria-describedby="decoded" placeholder="Enter enrollment key" autocomplete="off" autocorrect="off" maxlength="4096" spellcheck="false" autocapitalize="off"></div><button id="clear" class="clear" type="button" disabled>Clear</button></div><div class="decoded"><strong>Decoded key:</strong><output id="decoded" for="enrollment" aria-live="polite">—</output></div></div><div class="installer-input"><div class="key-line"><label for="installer-url">Installer URL</label><div class="field"><input type="url" id="installer-url" placeholder="Enter the full or shortened HTTPS installer URL" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8192" aria-describedby="url-status"></div><button id="clear-url" class="clear" type="button" disabled>Clear</button></div><p class="hint" id="url-status" aria-live="polite">Downloads to /tmp/ik.run. Full and shortened HTTPS URLs are accepted.</p></div></div></div></header>
 <main><section><div class="heading"><h2>Installation</h2><p class="hint" id="status" role="status">Enter your enrollment key and installer URL to generate the remote command.</p></div>
-<div class="command"><div class="command-head"><h3>Remote installation</h3></div><div class="code-wrap"><button type="button" class="copy" data-copy="direct" data-key disabled></button><pre><code id="direct"></code></pre></div></div>
+<div class="command"><div class="command-head"><h3>Remote installation</h3><span class="hint">Full or shortened installer URL</span></div><div class="code-wrap"><button type="button" class="copy" data-copy="direct" data-key disabled></button><pre><code id="direct"></code></pre></div></div>
 
-<div class="command"><div class="command-head"><h3>Local installation</h3><span class="hint">Save the installer as ironklad.run in your current directory.</span></div><div class="code-wrap"><button type="button" class="copy" data-copy="local" data-key disabled></button><pre><code id="local"></code></pre></div></div></section>
+<div class="command"><div class="command-head"><h3>Local installation</h3><span class="hint">Use the original installer filename in your current directory.</span></div><div class="code-wrap"><button type="button" class="copy" data-copy="local" data-key disabled></button><pre><code id="local"></code></pre></div></div></section>
 <section><h2>Troubleshooting</h2><div class="command"><div class="command-head"><h3>Registration &amp; connectivity logs</h3></div><div class="code-wrap"><button type="button" class="copy" data-copy="debug"></button><pre><code id="debug">sudo journalctl -u tsv -u tsvwd -b --no-pager | grep -Ei &#x27;register|registration|enroll|auth|heartbeat|error|fail|http|connect&#x27; | tail -80</code></pre></div></div>
 </section><footer>IronKlad · ParadigmIT</footer></main>
 <div class="toast-stack" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
@@ -45,7 +45,7 @@ header{border-bottom:2px solid var(--line)}
 'use strict';
 const key=document.getElementById('enrollment'),clear=document.getElementById('clear'),status=document.getElementById('status'),decoded=document.getElementById('decoded');
 const installerUrl=document.getElementById('installer-url'),clearUrl=document.getElementById('clear-url'),urlStatus=document.getElementById('url-status');
-const localCommand='sudo bash ./ironklad.run';
+const localCommand='sudo ./IronKlad-Linux-Agent-v10.0.0.2.run';
 function validatedUrl(raw){if(!raw||/[\s\x00-\x1f\x7f]/.test(raw)||!/^https:\/\//i.test(raw))return null;try{const u=new URL(raw);if(u.protocol!=='https:'||!u.hostname||u.username||u.password)return null;return raw;}catch{return null;}}
 const buttons=[...document.querySelectorAll('[data-copy]')];
 const icons={copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',done:'<path d="m5 12 4 4L19 6"/>',failed:'<path d="M4 7V4h3m10 0h3v3M4 17v3h3m10 0h3v-3M8 12h8"/>'};
@@ -53,7 +53,7 @@ function icon(b,state,label){b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="
 function reset(b){clearTimeout(b.timer);icon(b,'copy','Copy '+({direct:'remote installation',local:'local installation',debug:'registration logs'}[b.dataset.copy])+' command');}
 function quote(s){return "'"+s.replace(/'/g,"'\"'\"'")+"'";}
 function decode(s){const b64=s.replace(/-/g,'+').replace(/_/g,'/');const bytes=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
-const token=/https?:\/\/[^\s'";]+|'[^']*'|"(?:\\.|[^"\\])*"|(?:\.\/|\/)[^\s'";|&]+|&&|\|\||[;|]|(?:\d*>>?|<<?)|--?[A-Za-z][\w-]*|\b(?:wget|sudo|bash|journalctl|grep|tail|mktemp)\b|\b\d+\b/g;
+const token=/https?:\/\/[^\s'";]+|'[^']*'|"(?:\\.|[^"\\])*"|(?:\.\/|\/)[^\s'";|&]+|&&|\|\||[;|]|(?:\d*>>?|<<?)|--?[A-Za-z][\w-]*|\b(?:wget|sudo|bash|journalctl|grep|tail)\b|\b\d+\b/g;
 function highlight(el,text){el.replaceChildren();let pos=0;for(const m of text.matchAll(token)){const v=m[0];if(m.index>pos)el.append(document.createTextNode(text.slice(pos,m.index)));const span=document.createElement('span');let cls='cmd';if(/^https?:/.test(v))cls='url';else if(/^['"]/.test(v))cls='string';else if(/^(?:\.\/|\/)/.test(v))cls='path';else if(/^--?/.test(v))cls=v==='--ekey'?'key':'flag';else if(/^(?:&&|\|\||[;|]|\d*>>?|<<?)$/.test(v))cls='op';else if(/^\d+$/.test(v))cls='num';span.className='tok-'+cls;span.textContent=v;el.append(span);pos=m.index+v.length;}if(pos<text.length)el.append(document.createTextNode(text.slice(pos)));}
 function render(){
  const value=key.value.trim();let result='',valid=false;
@@ -63,9 +63,9 @@ function render(){
  const rawUrl=installerUrl.value.trim(),url=validatedUrl(rawUrl),urlInvalid=!!rawUrl&&!url;
  installerUrl.setAttribute('aria-invalid',String(urlInvalid));
  urlStatus.classList.toggle('invalid',urlInvalid);urlStatus.classList.toggle('valid',!!url);
- urlStatus.textContent=url?'Installer URL applied.':urlInvalid?'Enter a valid HTTPS URL without embedded credentials or whitespace.':'Saved as ironklad.run. Use a trusted HTTPS download link.';
- const args=' --ekey='+quote(valid?value:'YOUR_ENROLLMENT_KEY')+' --silent';
- const remoteCommand='ik_dir="$(mktemp -d)" && wget -qO "$ik_dir/ironklad.run" -- '+quote(url||'YOUR_INSTALLER_URL')+' && sudo bash "$ik_dir/ironklad.run"';
+ urlStatus.textContent=url?'Installer URL applied.':urlInvalid?'Enter a valid HTTPS URL without embedded credentials or whitespace.':'Downloads to /tmp/ik.run. Full and shortened HTTPS URLs are accepted.';
+ const args=' --ekey="'+(valid?value:'YOUR_ENROLLMENT_KEY').replace(/["\\$`]/g,c=>'\\'+c)+'" --silent';
+ const remoteCommand='wget -qO /tmp/ik.run '+quote(url||'YOUR_INSTALLER_URL')+' && sudo bash /tmp/ik.run';
  highlight(document.getElementById('direct'),remoteCommand+args);
  highlight(document.getElementById('local'),localCommand+args);
  for(const b of buttons.filter(b=>b.hasAttribute('data-key'))){b.disabled=!valid||(b.dataset.copy==='direct'&&!url);reset(b);}
