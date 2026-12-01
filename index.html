@@ -52,7 +52,7 @@ function render(){
  urlStatus.classList.toggle('invalid',urlInvalid);urlStatus.classList.toggle('valid',!!url);
  urlStatus.textContent=url?'Installer URL applied.':urlInvalid?'Enter a valid HTTPS URL without embedded credentials or whitespace.':'Use a trusted HTTPS download link. Full and shortened URLs are accepted.';
  const args=' --ekey='+quote(valid?value:'YOUR_ENROLLMENT_KEY')+' --silent';
- const remoteCommand='ik_run="$(mktemp /tmp/ironklad.XXXXXXXX.run)" && wget -qO "$ik_run" -- '+quote(url||'YOUR_INSTALLER_URL')+' && sudo bash "$ik_run"';
+ const remoteCommand='ik_run="$(mktemp /tmp/ironklad.run)" && wget -qO "$ik_run" -- '+quote(url||'YOUR_INSTALLER_URL')+' && sudo bash "$ik_run"';
  highlight(document.getElementById('direct'),remoteCommand+args);
  highlight(document.getElementById('local'),localCommand+args);
  for(const b of buttons.filter(b=>b.hasAttribute('data-key'))){b.disabled=!valid||(b.dataset.copy==='direct'&&!url);reset(b);}
